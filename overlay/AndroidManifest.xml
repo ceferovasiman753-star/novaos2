@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.nova.overlay">
+  <overlay android:targetPackage="android" android:isStatic="false"/>
+  <application android:hasCode="false"/>
+</manifest>
