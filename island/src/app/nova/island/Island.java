@@ -135,6 +135,7 @@ public class Island extends NotificationListenerService {
 
     private void flash(String s, PendingIntent open) {
         if (root == null) return;
+        Glow.show(this, wm);
         alert = s;
         alertIntent = open;
         alertUntil = SystemClock.uptimeMillis() + 4000;

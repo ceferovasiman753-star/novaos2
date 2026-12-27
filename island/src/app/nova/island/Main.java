@@ -42,6 +42,11 @@ public class Main extends Activity {
         check(box, z, "Стук делает скриншот (иначе фонарик)", "tapShot");
         slider(box, z, "Сила стука (меньше = чувствительнее)", "tapk", 25, 8, 70);
         check(box, z, "Плавающая кнопка (AssistiveTouch)", "assist");
+        CheckBox glow = new CheckBox(this);
+        glow.setText("Светящиеся края при уведомлениях");
+        glow.setChecked(z.getBoolean("glow", true));
+        glow.setOnCheckedChangeListener((v, on) -> z.edit().putBoolean("glow", on).apply());
+        box.addView(glow);
         ScrollView scroll = new ScrollView(this);
         scroll.addView(box);
         setContentView(scroll);
