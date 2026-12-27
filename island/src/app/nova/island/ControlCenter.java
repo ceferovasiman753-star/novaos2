@@ -31,11 +31,31 @@ class ControlCenter implements SensorEventListener {
         }
     };
 
+    private WindowManager.LayoutParams hp;
+    private final SharedPreferences.OnSharedPreferenceChangeListener changed = (s, k) -> {
+        place();
+        relayout();
+    };
+
+    private void relayout() { wm.updateViewLayout(handle, hp); }
+
+    private SharedPreferences prefs() { return c.getSharedPreferences("zone", 0); }
+
+    // Место и размер зоны берутся из настроек приложения
+    private void place() {
+        SharedPreferences z = prefs();
+        hp.gravity = Gravity.TOP | (z.getBoolean("left", false) ? Gravity.START : Gravity.END);
+        hp.x = dp(z.getInt("x", 0));
+        hp.y = dp(z.getInt("y", 150));
+        hp.width = dp(z.getInt("w", 10));
+        hp.height = dp(z.getInt("h", 100));
+        handle.setBackground(round(z.getBoolean("hide", false) ? 0 : 0x88FFFFFF, 3));
+    }
+
     ControlCenter(Context context, WindowManager manager) {
         c = context;
         wm = manager;
         handle = new View(c);
-        handle.setBackground(round(0x55FFFFFF, 3));
         handle.setOnTouchListener((v, e) -> {
             float dy = e.getRawY() - downY;
             if (e.getAction() == MotionEvent.ACTION_DOWN) downY = e.getRawY();
@@ -47,10 +67,10 @@ class ControlCenter implements SensorEventListener {
             }
             return true;
         });
-        WindowManager.LayoutParams p = params(dp(10), dp(100));
-        p.gravity = Gravity.TOP | Gravity.END;
-        p.y = dp(150);
-        wm.addView(handle, p); // сразу под строкой состояния
+        hp = params(dp(10), dp(100));
+        place();
+        wm.addView(handle, hp);
+        prefs().registerOnSharedPreferenceChangeListener(changed);
         c.getSystemService(CameraManager.class).registerTorchCallback(torchState, h);
         SensorManager s = c.getSystemService(SensorManager.class);
         s.registerListener(this, s.getDefaultSensor(Sensor.TYPE_ACCELEROMETER),
@@ -295,6 +315,7 @@ class ControlCenter implements SensorEventListener {
     }
 
     void remove() {
+        prefs().unregisterOnSharedPreferenceChangeListener(changed);
         c.getSystemService(SensorManager.class).unregisterListener(this);
         c.getSystemService(CameraManager.class).unregisterTorchCallback(torchState);
         if (shade != null) wm.removeView(shade);

@@ -3,7 +3,12 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.Settings;
-import android.widget.Toast;
+import android.content.SharedPreferences;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.TextView;
 
 public class Main extends Activity {
     @Override protected void onResume() {
@@ -15,8 +20,54 @@ public class Main extends Activity {
                 "enabled_notification_listeners").contains(getPackageName())) {
             startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
         } else {
-            Toast.makeText(this, "Nova Island включён", Toast.LENGTH_SHORT).show();
-            finish();
+            settings();
         }
+    }
+
+    private void settings() {
+        SharedPreferences z = getSharedPreferences("zone", 0);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(48, 96, 48, 48);
+        TextView info = new TextView(this);
+        info.setText("Зона пункта управления. Белая полоска двигается сразу. Откройте центр, потянув по ней вниз.");
+        box.addView(info);
+        check(box, z, "Слева (иначе справа)", "left");
+        check(box, z, "Сделать зону невидимой", "hide");
+        slider(box, z, "Отступ сверху", "y", 150, 0, 650);
+        slider(box, z, "Отступ от края", "x", 0, 0, 300);
+        slider(box, z, "Ширина", "w", 10, 6, 200);
+        slider(box, z, "Высота", "h", 100, 10, 400);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(box);
+        setContentView(scroll);
+    }
+
+    private void check(LinearLayout box, SharedPreferences z, String name, String key) {
+        CheckBox b = new CheckBox(this);
+        b.setText(name);
+        b.setChecked(z.getBoolean(key, false));
+        b.setOnCheckedChangeListener((v, on) -> z.edit().putBoolean(key, on).apply());
+        box.addView(b);
+    }
+
+    private void slider(LinearLayout box, SharedPreferences z, String name, String key,
+                        int start, int min, int max) {
+        TextView t = new TextView(this);
+        t.setText(name);
+        t.setPadding(0, 40, 0, 0);
+        box.addView(t);
+        SeekBar s = new SeekBar(this);
+        s.setMin(min);
+        s.setMax(max);
+        s.setProgress(z.getInt(key, start));
+        s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int v, boolean user) {
+                if (user) z.edit().putInt(key, v).apply();
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) { }
+            @Override public void onStopTrackingTouch(SeekBar bar) { }
+        });
+        box.addView(s);
     }
 }
