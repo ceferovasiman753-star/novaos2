@@ -115,13 +115,7 @@ class ControlCenter implements SensorEventListener {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
     }
 
-    private static void root(String cmd) {
-        new Thread(() -> {
-            try {
-                new ProcessBuilder("su", "-c", cmd).start().waitFor();
-            } catch (Exception ignored) { }
-        }).start();
-    }
+    private void root(String cmd) { Glass.root(c, cmd); }
 
     private LinearLayout line(LinearLayout parent, int height) {
         LinearLayout l = new LinearLayout(c);
@@ -138,7 +132,7 @@ class ControlCenter implements SensorEventListener {
     private LinearLayout card(LinearLayout parent) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setBackground(round(0xCC2C2C2E, 26));
+        l.setBackground(Glass.of(c, 26));
         l.setPadding(dp(4), dp(4), dp(4), dp(4));
         add(parent, l, 0, -1, 1);
         return l;
@@ -150,7 +144,7 @@ class ControlCenter implements SensorEventListener {
         t.setTextSize(18);
         t.setTextColor(Color.WHITE);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(round(color, 40));
+        t.setBackground(color == 0x55FFFFFF ? Glass.of(c, 40) : round(color, 40));
         return t;
     }
 
@@ -161,7 +155,7 @@ class ControlCenter implements SensorEventListener {
         TextView t = circle(icon, start ? color : 0x55FFFFFF);
         t.setOnClickListener(v -> {
             on[0] = !on[0];
-            t.setBackground(round(on[0] ? color : 0x55FFFFFF, 40));
+            t.setBackground(on[0] && color != 0x55FFFFFF ? round(color, 40) : Glass.of(c, 40));
             action.accept(on[0]);
         });
         add(row, t, 0, -1, 1);
@@ -238,7 +232,7 @@ class ControlCenter implements SensorEventListener {
             clip.rewind();
             clip.addRoundRect(0, 0, w, ht, dp(26), dp(26), Path.Direction.CW);
             g.clipPath(clip);
-            g.drawColor(0xCC2C2C2E);
+            g.drawColor(0x40FFFFFF);
             p.setColor(Color.WHITE);
             g.drawRect(0, ht * (1 - value), w, ht, p);
             p.setTextSize(dp(22));
@@ -259,7 +253,7 @@ class ControlCenter implements SensorEventListener {
     private void build() {
         if (shade != null) return;
         shade = new FrameLayout(c);
-        shade.setBackgroundColor(0xB3000000);
+        shade.setBackgroundColor(0x66000000);
         shade.setOnTouchListener((v, e) -> {
             if (e.getAction() == MotionEvent.ACTION_DOWN) downY = e.getRawY();
             if (e.getAction() == MotionEvent.ACTION_UP) settle(false); // тап или свайп вверх
@@ -321,7 +315,7 @@ class ControlCenter implements SensorEventListener {
         });
 
         shade.addView(box, new FrameLayout.LayoutParams(dp(320), -2, Gravity.CENTER));
-        wm.addView(shade, params(-1, -1));
+        wm.addView(shade, Glass.blur(params(-1, -1)));
         progress(0);
     }
 

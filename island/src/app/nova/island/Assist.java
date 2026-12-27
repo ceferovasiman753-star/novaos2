@@ -62,7 +62,7 @@ class Assist {
             dot.setTextSize(28);
             dot.setTextColor(Color.WHITE);
             dot.setGravity(Gravity.CENTER);
-            dot.setBackground(round(0xCC1C1C1E, 18));
+            dot.setBackground(Glass.of(c, 27));
             p = params(dp(54));
             p.gravity = Gravity.TOP | Gravity.START;
             p.y = dp(350);
@@ -111,11 +111,7 @@ class Assist {
         t.setGravity(Gravity.CENTER);
         t.setOnClickListener(v -> {
             close();
-            h.postDelayed(() -> new Thread(() -> {
-                try {
-                    new ProcessBuilder("su", "-c", cmd).start().waitFor();
-                } catch (Exception ignored) { }
-            }).start(), 350);
+            h.postDelayed(() -> Glass.root(c, cmd), 350);
         });
         GridLayout.LayoutParams l = new GridLayout.LayoutParams();
         l.width = dp(92);
@@ -130,7 +126,8 @@ class Assist {
         GridLayout grid = new GridLayout(c);
         grid.setColumnCount(3);
         grid.setPadding(dp(10), dp(10), dp(10), dp(10));
-        grid.setBackground(round(0xEE1C1C1E, 32));
+        grid.setBackground(Glass.of(c, 36));
+        menu.setBackgroundColor(0x88000000);
         item(grid, "🔔\nУведомления", "cmd statusbar expand-notifications");
         item(grid, "📸\nСнимок", "input keyevent 120");
         item(grid, "🔒\nБлок", "input keyevent 223");
@@ -140,8 +137,11 @@ class Assist {
         item(grid, "🔉\nТише", "input keyevent 25");
         item(grid, "⚙\nНастройки", "am start -a android.settings.SETTINGS");
         item(grid, "🔊\nГромче", "input keyevent 24");
+        item(grid, "⏺\nЗапись 30с", "screenrecord --time-limit 30 /sdcard/Movies/nova_$(date +%s).mp4");
+        item(grid, "🌙\nТемнота", "cmd uimode night | grep -q yes && cmd uimode night no || cmd uimode night yes");
+        item(grid, "🧹\nОчистить", "am kill-all");
         menu.addView(grid, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-        wm.addView(menu, params(-1));
+        wm.addView(menu, Glass.blur(params(-1)));
         grid.setScaleX(0.4f);
         grid.setScaleY(0.4f);
         menu.setAlpha(0);
