@@ -47,9 +47,9 @@ class ControlCenter implements SensorEventListener {
             }
             return true;
         });
-        WindowManager.LayoutParams p = params(dp(80), dp(10));
+        WindowManager.LayoutParams p = params(dp(10), dp(100));
         p.gravity = Gravity.TOP | Gravity.END;
-        p.x = dp(12);
+        p.y = dp(150);
         wm.addView(handle, p); // сразу под строкой состояния
         c.getSystemService(CameraManager.class).registerTorchCallback(torchState, h);
         SensorManager s = c.getSystemService(SensorManager.class);
