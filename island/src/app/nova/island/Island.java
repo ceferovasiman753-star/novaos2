@@ -18,6 +18,7 @@ public class Island extends NotificationListenerService {
     private final Handler h = new Handler(Looper.getMainLooper());
     private WindowManager wm;
     private LinearLayout root, buttons;
+    private ControlCenter center;
     private TextView label, play;
     private WindowManager.LayoutParams p;
     private ValueAnimator anim;
@@ -116,6 +117,7 @@ public class Island extends NotificationListenerService {
         p.y = getResources().getDimensionPixelSize(id) + dp(2);
         root.setVisibility(View.GONE);
         wm.addView(root, p);
+        center = new ControlCenter(this, wm);
         IntentFilter f = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
         f.addAction(AudioManager.RINGER_MODE_CHANGED_ACTION);
         registerReceiver(events, f);
@@ -222,6 +224,7 @@ public class Island extends NotificationListenerService {
         if (anim != null) anim.cancel();
         unregisterReceiver(events);
         wm.removeView(root);
+        center.remove();
         root = null;
         shown = "";
     }
