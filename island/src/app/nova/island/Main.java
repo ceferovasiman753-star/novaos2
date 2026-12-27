@@ -38,6 +38,9 @@ public class Main extends Activity {
         slider(box, z, "Отступ от края", "x", 0, 0, 300);
         slider(box, z, "Ширина", "w", 10, 6, 200);
         slider(box, z, "Высота", "h", 100, 10, 400);
+        check(box, z, "Двойной стук по задней крышке", "tap");
+        check(box, z, "Стук делает скриншот (иначе фонарик)", "tapShot");
+        slider(box, z, "Сила стука (меньше = чувствительнее)", "tapk", 25, 8, 70);
         ScrollView scroll = new ScrollView(this);
         scroll.addView(box);
         setContentView(scroll);

@@ -80,6 +80,7 @@ class ControlCenter implements SensorEventListener {
     // Два резких встряхивания подряд включают или выключают фонарик
     @Override public void onSensorChanged(SensorEvent e) {
         float x = e.values[0], y = e.values[1], z = e.values[2];
+        backTap(x, y, z);
         if (x * x + y * y + z * z < 700) return;
         long now = SystemClock.uptimeMillis();
         if (now - lastShake > 250 && now - lastShake < 900 && now - lastToggle > 1500) {
@@ -162,6 +163,36 @@ class ControlCenter implements SensorEventListener {
             action.accept(on[0]);
         });
         add(row, t, 0, -1, 1);
+    }
+
+    private long lastBright, lastTap, lastPair;
+    private float px, py, pz;
+
+    // cmd display принимает яркость от 0 до 1
+    private void brightness(float v) {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastBright < 150) return;
+        lastBright = now;
+        root("settings put system screen_brightness_mode 0; cmd display set-brightness "
+                + Math.max(0.02f, v));
+    }
+
+    // Стук по крышке: резкий толчок по оси Z, дважды подряд
+    private void backTap(float x, float y, float z) {
+        float dz = Math.abs(z - pz), side = Math.abs(x - px) + Math.abs(y - py);
+        px = x;
+        py = y;
+        pz = z;
+        SharedPreferences set = prefs();
+        if (!set.getBoolean("tap", false) || !c.getSystemService(PowerManager.class).isInteractive()) return;
+        if (dz < set.getInt("tapk", 25) / 10f || side > dz * 1.2f) return;
+        long now = SystemClock.uptimeMillis(), gap = now - lastTap;
+        if (gap < 100) return;
+        lastTap = now;
+        if (gap > 450 || now - lastPair < 1500) return;
+        lastPair = now;
+        if (set.getBoolean("tapShot", false)) root("input keyevent 120");
+        else flashlight();
     }
 
     private boolean isOn(String key) {
@@ -267,8 +298,7 @@ class ControlCenter implements SensorEventListener {
         AudioManager am = c.getSystemService(AudioManager.class);
         int stream = AudioManager.STREAM_MUSIC, max = am.getStreamMaxVolume(stream);
         add(middle, new Bar("☀", Settings.System.getInt(c.getContentResolver(), "screen_brightness", 128) / 255f,
-                v -> { }, v -> root("settings put system screen_brightness_mode 0; "
-                + "settings put system screen_brightness " + Math.max(5, Math.round(v * 255)))), 0, -1, 1);
+                this::brightness, v -> { lastBright = 0; brightness(v); }), 0, -1, 1);
         add(middle, new Bar("🔊", am.getStreamVolume(stream) / (float) max,
                 v -> am.setStreamVolume(stream, Math.round(v * max), 0), v -> { }), 0, -1, 1);
 
