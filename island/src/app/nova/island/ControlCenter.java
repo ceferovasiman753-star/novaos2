@@ -32,6 +32,7 @@ class ControlCenter implements SensorEventListener {
     };
 
     private WindowManager.LayoutParams hp;
+    private final Assist assist;
     private final SharedPreferences.OnSharedPreferenceChangeListener changed = (s, k) -> {
         place();
         relayout();
@@ -67,6 +68,7 @@ class ControlCenter implements SensorEventListener {
             }
             return true;
         });
+        assist = new Assist(context, manager);
         hp = params(dp(10), dp(100));
         place();
         wm.addView(handle, hp);
@@ -345,6 +347,7 @@ class ControlCenter implements SensorEventListener {
     }
 
     void remove() {
+        assist.remove(true);
         prefs().unregisterOnSharedPreferenceChangeListener(changed);
         c.getSystemService(SensorManager.class).unregisterListener(this);
         c.getSystemService(CameraManager.class).unregisterTorchCallback(torchState);

@@ -41,6 +41,7 @@ public class Main extends Activity {
         check(box, z, "Двойной стук по задней крышке", "tap");
         check(box, z, "Стук делает скриншот (иначе фонарик)", "tapShot");
         slider(box, z, "Сила стука (меньше = чувствительнее)", "tapk", 25, 8, 70);
+        check(box, z, "Плавающая кнопка (AssistiveTouch)", "assist");
         ScrollView scroll = new ScrollView(this);
         scroll.addView(box);
         setContentView(scroll);
