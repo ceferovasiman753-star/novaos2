@@ -40,6 +40,12 @@ public class Home extends Activity {
 
     private void build() {
         int width = getResources().getDisplayMetrics().widthPixels;
+        android.content.SharedPreferences z = getSharedPreferences("zone", 0);
+        int cols = z.getInt("cols", 4), size = z.getInt("isize", 60), style = z.getInt("style", 0);
+        long time = 350L * z.getInt("speed", 100) / 100;
+        android.view.animation.Interpolator curve = style == 1
+                ? new android.view.animation.OvershootInterpolator(2)
+                : new DecelerateInterpolator(style == 2 ? 4 : 2);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setFitsSystemWindows(true);
@@ -69,9 +75,9 @@ public class Home extends Activity {
                 .compareToIgnoreCase(y.loadLabel(getPackageManager()).toString()));
         GridLayout grid = null;
         for (int i = 0; i < apps.size(); i++) {
-            if (i % 20 == 0) {
+            if (i % (cols * 5) == 0) {
                 grid = new GridLayout(this);
-                grid.setColumnCount(4);
+                grid.setColumnCount(cols);
                 pages.addView(grid, new LinearLayout.LayoutParams(width, -1));
             }
             ResolveInfo r = apps.get(i);
@@ -79,13 +85,13 @@ public class Home extends Activity {
                     .setClassName(r.activityInfo.packageName, r.activityInfo.name)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             View icon = icon(r, open, r.loadLabel(getPackageManager()).toString());
-            grid.addView(icon, new LinearLayout.LayoutParams(width / 4, dp(108)));
+            grid.addView(icon, new LinearLayout.LayoutParams(width / cols, dp(size + 48)));
             // Значки появляются волной: сдвиг, масштаб и прозрачность вместе
             icon.setAlpha(0);
             icon.setScaleX(1.3f);
             icon.setScaleY(1.3f);
-            icon.animate().alpha(1).scaleX(1).scaleY(1).setStartDelay(i % 20 * 12L)
-                    .setDuration(350).setInterpolator(new DecelerateInterpolator(2));
+            icon.animate().alpha(1).scaleX(1).scaleY(1).setStartDelay(i % (cols * 5) * time / 30)
+                    .setDuration(time).setInterpolator(curve);
         }
 
         LinearLayout dock = new LinearLayout(this);
@@ -115,11 +121,14 @@ public class Home extends Activity {
         image.setImageDrawable(r.loadIcon(getPackageManager()));
         image.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), v.getWidth() * 0.23f);
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), v.getWidth() * getSharedPreferences("zone", 0).getInt("round", 23) / 100f);
             }
         });
         image.setClipToOutline(true);
-        box.addView(image, new LinearLayout.LayoutParams(dp(60), dp(60)));
+        android.content.SharedPreferences z = getSharedPreferences("zone", 0);
+        int side = Math.min(dp(z.getInt("isize", 60)),
+                getResources().getDisplayMetrics().widthPixels / z.getInt("cols", 4) - dp(8));
+        box.addView(image, new LinearLayout.LayoutParams(side, side));
         if (name != null) {
             TextView t = new TextView(this);
             t.setText(name);
